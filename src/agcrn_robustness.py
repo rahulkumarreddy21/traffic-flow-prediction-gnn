@@ -312,8 +312,16 @@ X_test = np.load(
     DATA_DIR / "X_test.npy"
 )
 
-X_test_masked = np.load(
+X_test_masked_10 = np.load(
     DATA_DIR / "X_test_masked_10.npy"
+)
+
+X_test_masked_20 = np.load(
+    DATA_DIR / "X_test_masked_20.npy"
+)
+
+X_test_masked_30 = np.load(
+    DATA_DIR / "X_test_masked_30.npy"
 )
 
 Y_test = np.load(
@@ -322,10 +330,11 @@ Y_test = np.load(
 
 
 print("\nData shapes:")
-print("X_test        :", X_test.shape)
-print("X_test_masked :", X_test_masked.shape)
-print("Y_test        :", Y_test.shape)
-
+print("X_test          :", X_test.shape)
+print("X_test_masked_10:", X_test_masked_10.shape)
+print("X_test_masked_20:", X_test_masked_20.shape)
+print("X_test_masked_30:", X_test_masked_30.shape)
+print("Y_test          :", Y_test.shape)
 
 # ============================================
 # 10. Evaluation function
@@ -411,59 +420,112 @@ def evaluate_model(X):
 
 
 # ============================================
-# 11. Normal test
+# 11. Evaluate all masking levels
 # ============================================
 
-print("\nEvaluating on NORMAL test data...")
+print("\nEvaluating NORMAL test data...")
 
 normal_mae, normal_rmse, normal_mape = evaluate_model(
     X_test
 )
 
 
-# ============================================
-# 12. 10% sensor masking
-# ============================================
+print("\nEvaluating 10% MASKED test data...")
 
-print("\nEvaluating on 10% MASKED test data...")
+masked_10_mae, masked_10_rmse, masked_10_mape = evaluate_model(
+    X_test_masked_10
+)
 
-masked_mae, masked_rmse, masked_mape = evaluate_model(
-    X_test_masked
+
+print("\nEvaluating 20% MASKED test data...")
+
+masked_20_mae, masked_20_rmse, masked_20_mape = evaluate_model(
+    X_test_masked_20
+)
+
+
+print("\nEvaluating 30% MASKED test data...")
+
+masked_30_mae, masked_30_rmse, masked_30_mape = evaluate_model(
+    X_test_masked_30
 )
 
 
 # ============================================
-# 13. Degradation
+# 12. Calculate degradation
 # ============================================
 
-mae_change = masked_mae - normal_mae
-rmse_change = masked_rmse - normal_rmse
-mape_change = masked_mape - normal_mape
+def calculate_degradation(
+    normal_mae,
+    normal_rmse,
+    normal_mape,
+    masked_mae,
+    masked_rmse,
+    masked_mape
+):
 
-mae_degradation = (
-    mae_change / normal_mae
-) * 100
+    mae_degradation = (
+        (masked_mae - normal_mae)
+        / normal_mae
+    ) * 100
 
-rmse_degradation = (
-    rmse_change / normal_rmse
-) * 100
+    rmse_degradation = (
+        (masked_rmse - normal_rmse)
+        / normal_rmse
+    ) * 100
 
-mape_degradation = (
-    mape_change / normal_mape
-) * 100
+    mape_degradation = (
+        (masked_mape - normal_mape)
+        / normal_mape
+    ) * 100
+
+    return (
+        mae_degradation,
+        rmse_degradation,
+        mape_degradation
+    )
+
+
+deg_10 = calculate_degradation(
+    normal_mae,
+    normal_rmse,
+    normal_mape,
+    masked_10_mae,
+    masked_10_rmse,
+    masked_10_mape
+)
+
+deg_20 = calculate_degradation(
+    normal_mae,
+    normal_rmse,
+    normal_mape,
+    masked_20_mae,
+    masked_20_rmse,
+    masked_20_mape
+)
+
+deg_30 = calculate_degradation(
+    normal_mae,
+    normal_rmse,
+    normal_mape,
+    masked_30_mae,
+    masked_30_rmse,
+    masked_30_mape
+)
 
 
 # ============================================
-# 14. Results
+# 13. Results
 # ============================================
 
 print("\n")
-print("=" * 55)
+print("=" * 70)
 print("AGCRN ROBUSTNESS RESULTS")
-print("=" * 55)
+print("=" * 70)
 
-print("\nNORMAL TEST DATA")
-print("-" * 55)
+
+print("\n0% MASKING - NORMAL")
+print("-" * 70)
 
 print(f"MAE  : {normal_mae:.4f}")
 print(f"RMSE : {normal_rmse:.4f}")
@@ -471,29 +533,39 @@ print(f"MAPE : {normal_mape:.4f}%")
 
 
 print("\n10% SENSOR MASKING")
-print("-" * 55)
+print("-" * 70)
 
-print(f"MAE  : {masked_mae:.4f}")
-print(f"RMSE : {masked_rmse:.4f}")
-print(f"MAPE : {masked_mape:.4f}%")
+print(f"MAE  : {masked_10_mae:.4f}")
+print(f"RMSE : {masked_10_rmse:.4f}")
+print(f"MAPE : {masked_10_mape:.4f}%")
+
+print(f"MAE degradation  : {deg_10[0]:+.2f}%")
+print(f"RMSE degradation : {deg_10[1]:+.2f}%")
+print(f"MAPE degradation : {deg_10[2]:+.2f}%")
 
 
-print("\nDEGRADATION")
-print("-" * 55)
+print("\n20% SENSOR MASKING")
+print("-" * 70)
 
-print(
-    f"MAE change  : {mae_change:+.4f} "
-    f"({mae_degradation:+.2f}%)"
-)
+print(f"MAE  : {masked_20_mae:.4f}")
+print(f"RMSE : {masked_20_rmse:.4f}")
+print(f"MAPE : {masked_20_mape:.4f}%")
 
-print(
-    f"RMSE change : {rmse_change:+.4f} "
-    f"({rmse_degradation:+.2f}%)"
-)
+print(f"MAE degradation  : {deg_20[0]:+.2f}%")
+print(f"RMSE degradation : {deg_20[1]:+.2f}%")
+print(f"MAPE degradation : {deg_20[2]:+.2f}%")
 
-print(
-    f"MAPE change : {mape_change:+.4f}% "
-    f"({mape_degradation:+.2f}%)"
-)
 
-print("=" * 55)
+print("\n30% SENSOR MASKING")
+print("-" * 70)
+
+print(f"MAE  : {masked_30_mae:.4f}")
+print(f"RMSE : {masked_30_rmse:.4f}")
+print(f"MAPE : {masked_30_mape:.4f}%")
+
+print(f"MAE degradation  : {deg_30[0]:+.2f}%")
+print(f"RMSE degradation : {deg_30[1]:+.2f}%")
+print(f"MAPE degradation : {deg_30[2]:+.2f}%")
+
+
+print("=" * 70)

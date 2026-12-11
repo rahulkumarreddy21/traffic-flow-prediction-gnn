@@ -12,6 +12,7 @@ import time
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
+RESULTS_DIR = PROJECT_ROOT / "results"
 
 
 # ============================================
@@ -445,7 +446,7 @@ for epoch in range(EPOCHS):
 
     train_loss /= len(train_loader)
 
-
+    
     # ========================================
     # Validation
     # ========================================
@@ -484,6 +485,19 @@ for epoch in range(EPOCHS):
 
 training_time = time.time() - training_start
 
+# ============================================
+# Save trained model
+# ============================================
+
+MODEL_PATH = RESULTS_DIR / "agcrn_model.pth"
+
+torch.save(
+    model.state_dict(),
+    MODEL_PATH
+)
+
+print("\nSaved AGCRN model:")
+print(MODEL_PATH)
 
 # ============================================
 # 13. Test prediction
