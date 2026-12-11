@@ -29,7 +29,9 @@ TRAIN_MEAN = 230.2604056971067
 TRAIN_STD = 145.88189130336525
 
 # Robust AGCRN checkpoint
-MODEL_PATH = RESULTS_DIR / "agcrn_robust_model.pth"
+MODEL_DIR = PROJECT_ROOT / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+MODEL_PATH = MODEL_DIR / "agcrn_robust_model.pth"
 
 
 # ============================================
