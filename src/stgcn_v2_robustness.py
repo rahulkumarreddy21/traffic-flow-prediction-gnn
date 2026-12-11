@@ -26,7 +26,9 @@ TRAIN_STD = 145.88189130336525
 HIDDEN_CHANNELS = 32
 KERNEL_SIZE = 3
 
-MODEL_PATH = RESULTS_DIR / "stgcn_v2_model.pth"
+MODEL_DIR = PROJECT_ROOT / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+MODEL_PATH = MODEL_DIR / "stgcn_v2_model.pth"
 
 ADJACENCY_PATH = DATA_DIR / "PEMS08_stgcn_adjacency.npy"
 
