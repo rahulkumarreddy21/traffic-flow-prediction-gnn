@@ -1,0 +1,5 @@
+Model,Parameters,Training_time_seconds,Inference_time_seconds
+LSTM,104746,12.14,0.07
+STGCN V2,29281,919.21,3.92
+AGCRN,6697,332.40,2.27
+Robust AGCRN,6697,456.16,2.02
