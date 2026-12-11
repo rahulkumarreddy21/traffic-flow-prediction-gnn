@@ -149,6 +149,13 @@ The model scripts expect prepared NumPy arrays and checkpoints under `data/` and
 - **RMSE:** root mean squared prediction error, which penalizes larger errors more strongly.
 - **MAPE:** mean absolute percentage error. The neural-model evaluation scripts exclude target values below 10 from the MAPE calculation to avoid unstable percentages near zero.
 
+## Team
+
+- **Digvijay Dodde:** Dataset overview and baseline experiments.
+- **Molaka Rahul Kumar Reddy:** STGCN implementation and results.
+- **Korla Benarjy Chowdary:** LSTM implementation and results.
+- **Metta Chanakya:** AGCRN, Robust AGCRN and robustness experiments.
+
 ## Limitations and future work
 
 - Validate results across multiple random seeds and report mean and standard deviation.
