@@ -379,3 +379,4 @@ print("----------------------------------------")
 print(f"Parameters     : {parameter_count:,}")
 print(f"Training time  : {training_time:.2f} seconds")
 print(f"Inference time : {inference_time:.2f} seconds")
+
