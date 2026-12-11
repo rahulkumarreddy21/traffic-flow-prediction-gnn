@@ -4,47 +4,47 @@ A deep-learning project for short-term traffic-flow forecasting on the PEMS08 hi
 
 ## Project overview
 
-Traffic conditions depend on both historical patterns and relationships between locations in a road network. This project compares temporal and graph-based forecasting approaches and investigates whether sensor-masking augmentation can improve prediction robustness when some sensor readings are unavailable.
+The project compares temporal and graph-based forecasting approaches and investigates whether sensor-masking augmentation can improve prediction robustness when traffic-sensor observations are unavailable.
 
 ## Dataset and forecasting task
 
 - **Dataset:** PEMS08
 - **Traffic sensors / graph nodes:** 170
+- **Original time steps:** 17,856
 - **Sampling interval:** 5 minutes
+- **Features in the source dataset:** flow, speed and occupancy
+- **Target used in the reported experiments:** traffic flow (univariate)
 - **Input window:** 12 historical time steps (60 minutes)
 - **Prediction horizon:** next 5-minute time step
-- **Target used in the reported experiments:** traffic flow
-- **Forecast output:** one predicted flow value for each of the 170 sensors
 
-The prepared forecasting arrays reported during experimentation have these shapes:
+The prepared forecasting arrays have these shapes:
 
 | Split | Input | Target |
 |---|---:|---:|
-| Train | (12490, 12, 170) | (12490, 170) |
-| Validation | (2676, 12, 170) | (2676, 170) |
-| Test | (2678, 12, 170) | (2678, 170) |
+| Train | `(12490, 12, 170)` | `(12490, 170)` |
+| Validation | `(2676, 12, 170)` | `(2676, 170)` |
+| Test | `(2678, 12, 170)` | `(2678, 170)` |
 
-The project also constructs a physical sensor graph. The reported graph contains 170 nodes and 277 non-zero directed connections after duplicate-edge removal.
+The split is chronological: 70% training, 15% validation and the remaining 15% testing.
+
+## Physical sensor graph
+
+The graph file contains 295 directed edge records. After removing 18 duplicate directed `from` / `to` records, 277 unique directed edges remain across 170 sensor nodes. The graph is represented by a 170 × 170 adjacency matrix for graph-based models.
 
 ## Models compared
 
-- **Historical Average:** simple historical baseline.
-- **Persistence:** predicts using the last observed traffic-flow value.
-- **LSTM:** sequence model for temporal patterns.
+- **Historical Average and Persistence:** baseline predictors.
+- **LSTM:** learns temporal patterns from the 12-step input sequence.
+- **STGCN:** an additional spatio-temporal graph convolution implementation.
 - **STGCN V2:** temporal gated convolutions combined with graph-based information aggregation over the physical adjacency matrix.
 - **AGCRN:** recurrent graph model using learnable node embeddings to construct an adaptive adjacency.
-- **Robust AGCRN:** AGCRN trained with random sensor masking (10% during training) to improve performance when sensor observations are missing.
+- **Robust AGCRN:** AGCRN trained with 10% random sensor-masking augmentation.
 
 ## Sensor-masking robustness experiment
 
-The test inputs are evaluated under four conditions:
+The test inputs are evaluated under four conditions: 0%, 10%, 20% and 30% sensor masking. These are simulated sensor outages, not tests on a live deployed traffic network.
 
-- 0% masking (unmodified test input)
-- 10% sensor masking
-- 20% sensor masking
-- 30% sensor masking
-
-The robust AGCRN is trained with 10% masking augmentation and evaluated at all four masking levels. These are simulated sensor outages, not tests on a live deployed traffic network.
+The Robust AGCRN model is trained using 10% sensor masking and evaluated at all four masking levels.
 
 ## Clean-test results
 
@@ -68,7 +68,7 @@ Reported results from the completed experiments:
 | 20% | 26.0796 | 34.8685 | 34.1997 | **24.7434** |
 | 30% | 32.1657 | 47.2494 | 46.5443 | **29.8285** |
 
-The results show a clean-accuracy / robustness trade-off: original AGCRN has the best clean-test scores, while Robust AGCRN has lower MAE than the original AGCRN under the tested 10%, 20%, and 30% masking conditions.
+The results show a clean-accuracy / robustness trade-off: original AGCRN has the best clean-test scores, while Robust AGCRN has lower MAE than the original AGCRN under the tested 10%, 20% and 30% masking conditions.
 
 ## Efficiency measurements
 
@@ -79,40 +79,75 @@ The results show a clean-accuracy / robustness trade-off: original AGCRN has the
 | AGCRN | 6697 | 332.40 | 2.27 |
 | Robust AGCRN | 6697 | 456.16 | 2.02 |
 
-Times are the measurements recorded in the project's experiments on CPU. They are environment-dependent and should not be treated as hardware-independent benchmarks.
+Times are the measurements recorded in the project's CPU experiments. They are environment-dependent and should not be treated as hardware-independent benchmarks.
+
+## Repository structure
+
+```text
+traffic-flow-prediction-gnn/
+├── data/
+│   ├── PEMS08.csv
+│   ├── PEMS08_edges_clean.csv
+│   └── README.md
+├── src/
+│   ├── preprocessing.py
+│   ├── graph.py
+│   ├── eda.py
+│   ├── baselines.py
+│   ├── lstm.py
+│   ├── lstm_robustness.py
+│   ├── stgcn.py
+│   ├── stgcn_v2.py
+│   ├── stgcn_v2_robustness.py
+│   ├── agcrn.py
+│   ├── agcrn_robustness.py
+│   ├── agcrn_robust_train.py
+│   ├── agcrn_robust_evaluation.py
+│   └── agcrn_robust_efficiency.py
+├── results/
+│   ├── clean_results.csv
+│   ├── robustness_results.csv
+│   └── efficiency_results.csv
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## Setup and execution
+
+1. Clone the repository and install dependencies:
+
+   `pip install -r requirements.txt`
+
+2. Obtain the PEMS08 traffic archive and place `PEMS08.npz` in `data/`. The raw traffic archive is not committed to this repository. The graph edge file `PEMS08.csv` is included.
+
+3. Run exploratory analysis, preprocessing and graph construction:
+
+   `python src/eda.py`
+
+   `python src/preprocessing.py`
+
+   `python src/graph.py`
+
+4. Run the baseline and model scripts from the repository root. For example:
+
+   `python src/baselines.py`
+
+   `python src/lstm.py`
+
+   `python src/stgcn_v2.py`
+
+   `python src/agcrn.py`
+
+5. For Robust AGCRN, train the model with `python src/agcrn_robust_train.py`, then evaluate it with `python src/agcrn_robust_evaluation.py`.
+
+The model scripts expect prepared NumPy arrays and checkpoints under `data/` and `results/`. See `data/README.md` and `src/README.md` for the required files and script descriptions. Some robustness scripts also require pre-generated masked test arrays.
 
 ## Evaluation metrics
 
 - **MAE:** mean absolute prediction error.
 - **RMSE:** root mean squared prediction error, which penalizes larger errors more strongly.
-- **MAPE:** mean absolute percentage error. In the implementation, target values below 10 are excluded from the MAPE calculation to avoid unstable percentages near zero.
-
-## Repository structure
-
-The source code and data files are being added in stages. The intended organization is:
-
-```text
-traffic-flow-prediction-gnn/
-├── data/                 # Prepared data and graph artifacts (large data may be excluded)
-├── src/                  # Preprocessing, models, training and evaluation scripts
-├── experiments/          # Experiment utilities and reproducibility scripts
-├── results/              # Selected plots and tabular experiment outputs
-├── README.md
-├── requirements.txt
-└── .gitignore
-```
-
-## Reproducibility and setup
-
-The experiments were implemented in Python using NumPy and PyTorch. Exact package versions and the final run commands should be recorded in requirements.txt and the relevant source scripts.
-
-1. Clone this repository.
-2. Install the dependencies listed in requirements.txt.
-3. Obtain the PEMS08 data from its original distribution and follow the preprocessing instructions in the project source.
-4. Run preprocessing to create the train, validation, test and adjacency artifacts.
-5. Train the selected models and run the evaluation scripts.
-
-**Note:** The full dataset, prepared NumPy arrays and model checkpoints may be too large for a normal Git repository. This repository should contain code, documentation and selected lightweight result figures; provide dataset download instructions rather than committing restricted or bulky raw data.
+- **MAPE:** mean absolute percentage error. The neural-model evaluation scripts exclude target values below 10 from the MAPE calculation to avoid unstable percentages near zero.
 
 ## Limitations and future work
 
@@ -121,8 +156,4 @@ The experiments were implemented in Python using NumPy and PyTorch. Exact packag
 - Compare additional graph forecasting architectures.
 - Explore multivariate inputs using flow, speed and occupancy.
 - Evaluate on additional PEMS datasets and, where possible, real sensor outage records.
-- Improve reproducibility by pinning package versions and documenting exact commands and hardware.
-
-## Team
-
-This is a four-member academic project. Add each member's name, contribution, and preferred contact/profile link here before presenting the repository as the final team release.
+- Pin package versions and document exact commands and hardware for stronger reproducibility.
