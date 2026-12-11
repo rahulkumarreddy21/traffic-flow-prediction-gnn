@@ -556,7 +556,9 @@ training_time = time.time() - training_start
 # Save trained model
 # =========================================
 
-MODEL_PATH = PROJECT_ROOT / "results" / "stgcn_v2_model.pth"
+MODEL_DIR = PROJECT_ROOT / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+MODEL_PATH = MODEL_DIR / "stgcn_v2_model.pth"
 
 torch.save(model.state_dict(), MODEL_PATH)
 

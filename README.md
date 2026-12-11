@@ -119,7 +119,7 @@ traffic-flow-prediction-gnn/
 
    `pip install -r requirements.txt`
 
-2. Obtain the PEMS08 traffic archive and place `PEMS08.npz` in `data/`. The raw traffic archive is not committed to this repository. The graph edge file `PEMS08.csv` is included.
+2. The PEMS08 traffic archive is included at `data/PEMS08.npz`. The original directed graph edge list is included at `data/PEMS08.csv`. Check the dataset's original terms before redistributing it outside this repository.
 
 3. Run exploratory analysis, preprocessing and graph construction:
 
@@ -139,9 +139,9 @@ traffic-flow-prediction-gnn/
 
    `python src/agcrn.py`
 
-5. For Robust AGCRN, train the model with `python src/agcrn_robust_train.py`, then evaluate it with `python src/agcrn_robust_evaluation.py`.
+5. Generate robustness test inputs with `python src/create_robustness_data.py`. This creates 10%, 20% and 30% masked test arrays.\n\n6. For Robust AGCRN, train the model with `python src/agcrn_robust_train.py`, then evaluate it with `python src/agcrn_robust_evaluation.py`. Existing checkpoints are stored in `models/`; training scripts save updated checkpoints there.
 
-The model scripts expect prepared NumPy arrays and checkpoints under `data/` and `results/`. See `data/README.md` and `src/README.md` for the required files and script descriptions. Some robustness scripts also require pre-generated masked test arrays.
+The model scripts expect prepared NumPy arrays under `data/`, trained checkpoints under `models/`, and reported CSV/plot outputs under `results/`. Run preprocessing and graph construction before model training. Generate masked test arrays before running robustness evaluations. See `data/README.md` and `src/README.md` for details.
 
 ## Evaluation metrics
 

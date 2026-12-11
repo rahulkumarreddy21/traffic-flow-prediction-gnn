@@ -489,7 +489,9 @@ training_time = time.time() - training_start
 # Save trained model
 # ============================================
 
-MODEL_PATH = RESULTS_DIR / "agcrn_model.pth"
+MODEL_DIR = PROJECT_ROOT / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+MODEL_PATH = MODEL_DIR / "agcrn_model.pth"
 
 torch.save(
     model.state_dict(),

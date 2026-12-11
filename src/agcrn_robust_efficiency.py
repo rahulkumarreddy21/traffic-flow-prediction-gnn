@@ -24,7 +24,9 @@ HIDDEN_SIZE = 32
 EMBEDDING_SIZE = 10
 BATCH_SIZE = 32
 
-MODEL_PATH = RESULTS_DIR / "agcrn_robust_model.pth"
+MODEL_DIR = PROJECT_ROOT / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+MODEL_PATH = MODEL_DIR / "agcrn_robust_model.pth"
 
 
 # ============================================
