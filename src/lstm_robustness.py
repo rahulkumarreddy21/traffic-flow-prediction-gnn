@@ -28,7 +28,9 @@ NUM_NODES = 170
 TRAIN_MEAN = 230.2604056971067
 TRAIN_STD = 145.88189130336525
 
-MODEL_PATH = RESULTS_DIR / "lstm_model.pth"
+MODEL_DIR = PROJECT_ROOT / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+MODEL_PATH = MODEL_DIR / "lstm_model.pth"
 
 
 # ============================================
