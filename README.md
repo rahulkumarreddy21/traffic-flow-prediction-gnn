@@ -86,13 +86,25 @@ Times are the measurements recorded in the project's CPU experiments. They are e
 ```text
 traffic-flow-prediction-gnn/
 ├── data/
+│   ├── PEMS08.npz
 │   ├── PEMS08.csv
-│   ├── PEMS08_edges_clean.csv
+│   └── README.md
+├── models/
+│   ├── lstm_model.pth
+│   ├── stgcn_v2_model.pth
+│   ├── agcrn_model.pth
+│   ├── agcrn_robust_model.pth
+│   └── README.md
+├── results/
+│   ├── clean_results.csv
+│   ├── robustness_results.csv
+│   ├── efficiency_results.csv
+│   ├── result plots
 │   └── README.md
 ├── src/
+│   ├── eda.py
 │   ├── preprocessing.py
 │   ├── graph.py
-│   ├── eda.py
 │   ├── baselines.py
 │   ├── lstm.py
 │   ├── lstm_robustness.py
@@ -103,11 +115,9 @@ traffic-flow-prediction-gnn/
 │   ├── agcrn_robustness.py
 │   ├── agcrn_robust_train.py
 │   ├── agcrn_robust_evaluation.py
-│   └── agcrn_robust_efficiency.py
-├── results/
-│   ├── clean_results.csv
-│   ├── robustness_results.csv
-│   └── efficiency_results.csv
+│   ├── agcrn_robust_efficiency.py
+│   ├── create_robustness_data.py
+│   └── README.md
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -139,7 +149,9 @@ traffic-flow-prediction-gnn/
 
    `python src/agcrn.py`
 
-5. Generate robustness test inputs with `python src/create_robustness_data.py`. This creates 10%, 20% and 30% masked test arrays.\n\n6. For Robust AGCRN, train the model with `python src/agcrn_robust_train.py`, then evaluate it with `python src/agcrn_robust_evaluation.py`. Existing checkpoints are stored in `models/`; training scripts save updated checkpoints there.
+5. Generate robustness test inputs with `python src/create_robustness_data.py`. This creates 10%, 20% and 30% masked test arrays.
+
+6. For Robust AGCRN, train the model with `python src/agcrn_robust_train.py`, then evaluate it with `python src/agcrn_robust_evaluation.py`. Existing checkpoints are stored in `models/`; training scripts save updated checkpoints there.
 
 The model scripts expect prepared NumPy arrays under `data/`, trained checkpoints under `models/`, and reported CSV/plot outputs under `results/`. Run preprocessing and graph construction before model training. Generate masked test arrays before running robustness evaluations. See `data/README.md` and `src/README.md` for details.
 
