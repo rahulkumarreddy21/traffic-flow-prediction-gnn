@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+venv/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local/editor settings
+.vscode/
+.idea/
+.DS_Store
+
+# Datasets and generated arrays (keep download/preprocessing instructions in data/README.md)
+data/*.npy
+data/*.npz
+data/*.csv
+data/*.h5
+data/*.hdf5
+
+# Trained model checkpoints
+*.pth
+*.pt
+*.ckpt
+
+# Logs and temporary files
+*.log
+*.tmp
